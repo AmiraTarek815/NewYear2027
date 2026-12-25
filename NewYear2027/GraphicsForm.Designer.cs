@@ -1,4 +1,4 @@
-﻿namespace Graphics
+﻿namespace NewYear2027
 {
     partial class GraphicsForm
     {

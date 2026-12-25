@@ -24,11 +24,13 @@ namespace NewYear2027
             renderer.Initialize();
 
             // Smooth mouse tracking for the balloon & click to launch fireworks
-            simpleOpenGlControl1.MouseMove += SimpleOpenGlControl1_MouseMove;
+           
             simpleOpenGlControl1.MouseDown += SimpleOpenGlControl1_MouseDown;
             simpleOpenGlControl1.Resize += SimpleOpenGlControl1_Resize;
             this.KeyDown += GraphicsForm_KeyDown;
             this.KeyUp += GraphicsForm_KeyUp;
+            simpleOpenGlControl1.KeyDown += GraphicsForm_KeyDown;
+            simpleOpenGlControl1.KeyUp += GraphicsForm_KeyUp;
 
             // Ultra-smooth continuous render loop using Application.Idle
             stopwatch.Start();
@@ -76,13 +78,7 @@ namespace NewYear2027
             renderer.Draw();
         }
 
-        private void SimpleOpenGlControl1_MouseMove(object sender, MouseEventArgs e)
-        {
-            // Direct 1:1 normalized mouse coordinates for smooth, bounce-free balloon movement
-            float glX = (e.X / (float)Math.Max(1, simpleOpenGlControl1.Width)) * 2f - 1f;
-            float glY = 1f - (e.Y / (float)Math.Max(1, simpleOpenGlControl1.Height)) * 2f;
-            renderer.MoveBalloonToMouse(glX, glY);
-        }
+        
 
         private void SimpleOpenGlControl1_MouseDown(object sender, MouseEventArgs e)
         {
@@ -92,6 +88,19 @@ namespace NewYear2027
                 float glY = 1f - (e.Y / (float)Math.Max(1, simpleOpenGlControl1.Height)) * 2f;
                 renderer.LaunchFirework(glX, glY);
             }
+        }
+        private void simpleOpenGlControl1_Load(object sender, EventArgs e)
+        {
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Left || keyData == Keys.Right || keyData == Keys.Up || keyData == Keys.Down)
+            {
+                renderer.SetKey(keyData, true);
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private void GraphicsForm_KeyDown(object sender, KeyEventArgs e) => renderer.SetKey(e.KeyCode, true);
